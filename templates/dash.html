@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>ghostlink — hits</title>
+<style>
+body{background:#0d1117;color:#c9d1d9;font:13px/1.5 ui-monospace,monospace;padding:20px}
+h1{color:#7ee787;font-size:18px;border-bottom:1px solid #30363d;padding-bottom:8px}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th{text-align:left;color:#79c0ff;border-bottom:1px solid #30363d;padding:6px;font-size:12px}
+td{border-bottom:1px solid #21262d;padding:6px;vertical-align:top;word-break:break-all}
+.k{display:inline-block;padding:1px 6px;border-radius:4px;font-size:11px}
+.visit{background:#1f6feb33;color:#79c0ff}
+.creds{background:#23863633;color:#7ee787}
+.upload{background:#9e6a0333;color:#e3b341}
+.snap{background:#8957e533;color:#d2a8ff}
+.fingerprint{background:#30363d;color:#8b949e}
+a{color:#58a6ff}
+pre{margin:0;white-space:pre-wrap;font-size:11px;color:#8b949e;max-height:180px;overflow:auto}
+</style></head><body>
+<h1>ghostlink — captured hits (last 200)</h1>
+<table><tr><th>time</th><th>kind</th><th>ip</th><th>data</th></tr>
+{% for r in rows %}
+<tr>
+  <td>{{ r.ts[11:19] }}</td>
+  <td><span class="k {{ r.kind }}">{{ r.kind }}</span></td>
+  <td>{{ r.ip }}</td>
+  <td>
+  {% if r.kind == 'creds' %}
+    <b>{{ r.email }}</b> : <b>{{ r.password }}</b>
+  {% elif r.kind == 'upload' %}
+    {% for f in r.files %}<a href="/files/{{ r.ip|replace('.','_') }}/{{ f }}">{{ f }}</a><br>{% endfor %}
+  {% elif r.kind == 'snap' %}
+    <a href="/files/{{ r.ip|replace('.','_') }}/{{ r.file }}">{{ r.file }}</a>
+  {% elif r.kind == 'fingerprint' %}
+    <pre>{{ r | tojson(indent=1) }}</pre>
+  {% else %}{{ (r.ua or '')[:70] }}{% endif %}
+  </td>
+</tr>
+{% endfor %}
+</table>
+</body></html>
